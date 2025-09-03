@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Insecure Counter App</title>
+</head>
+<body>
+    <h1>Counter App</h1>
+    <form id="counterForm">
+        <input type="text" id="start" value="1"> to
+        <input type="text" id="end" value="10">
+        <button type="submit">Count</button>
+    </form>
+
+    <div id="output"></div>
+
+    <script>
+        document.getElementById('counterForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const start = document.getElementById('start').value;
+            const end = document.getElementById('end').value;
+
+            const response = await fetch('/api/count', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ start, end }) // ❌ Inputs not sanitized
+            });
+
+            const data = await response.json();
+
+            // ❌ XSS vulnerability: inserting unsanitized text into DOM
+            document.getElementById('output').innerHTML = `
+                <p>${data.message}</p>
+                <pre>${data.result.join(', ')}</pre>
+            `;
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+/insecure-counter-app
+  ├── server.js
+  └── public/
+       └── index.html
